@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finns toernooi</title>
+<meta name="claude:search" content="Interactieve toernooi pagina voor een schoolopdracht. Je ziet 18 teams in 6 poules, het wedstrijdschema, de standen en de finales, en je kunt het hele toernooi laten simuleren. Kleurrijke sportpagina met volleybal, badminton en voetbal.">
+<style>
+  :root{
+    --purple:#500b75; --purple2:#7a2aa6;
+    --teal:#0092bc; --teal2:#5dbad4;
+    --red:#d31a43; --pink:#ff4a6d;
+    --orange:#f3831c; --yellow:#ffbd00;
+    --text:#4a4a49; --dark:#141414;
+    --soft:#f6f1fa; --line:#e6dfee;
+    --font:Boston,"Nunito","Avenir Next Rounded","Avenir Next","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:90px}
+  body{margin:0;font-family:var(--font);color:var(--text);background:#fff;line-height:1.6;font-size:16px;padding-bottom:120px}
+  h1,h2,h3,h4{margin:0;line-height:1.15}
+  h2{color:var(--purple);font-weight:900;font-size:2.3rem;letter-spacing:-.5px}
+  h3{color:var(--purple);font-weight:700;font-size:1.25rem;margin:26px 0 8px}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px;padding-left:22px}
+  li{margin-bottom:5px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* HEADER */
+  header{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+  .logotab{pointer-events:auto;background:#fff;border-radius:0 0 70px 0;padding:18px 44px 22px 28px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(80,11,117,.12);text-decoration:none}
+  .logo{display:flex;align-items:baseline;font-weight:900;font-size:3rem;line-height:.9;letter-spacing:-3px;font-style:italic}
+  .logo span{display:inline-block;line-height:1.25;padding:0 .08em .2em 0;margin-bottom:-.3em;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:2px}
+  .logo .j{background-image:linear-gradient(160deg,#0092bc,#5dbad4)}
+  .logo .f{background-image:linear-gradient(160deg,#d31a43,#ff4a6d)}
+  .logo .c{background-image:linear-gradient(160deg,#f3831c,#ffbd00)}
+  .logosub{font-size:.62rem;line-height:1.15;color:var(--purple);font-weight:600}
+  .topright{pointer-events:auto;display:flex;gap:10px;padding:18px 24px;align-items:center;position:relative}
+  .circ{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--teal);font-size:1.15rem;border:0;cursor:pointer;font-family:inherit}
+  .menubtn{height:46px;border-radius:26px;background:var(--teal);color:#fff;border:0;padding:0 22px;font-weight:700;font-family:inherit;font-size:1rem;cursor:pointer;display:flex;align-items:center;gap:10px}
+  .menubtn i{display:block;width:16px;height:2px;background:#fff;box-shadow:0 5px 0 #fff,0 -5px 0 #fff}
+  .menu{position:absolute;right:24px;top:72px;background:#fff;border-radius:22px;box-shadow:0 16px 40px rgba(80,11,117,.25);padding:12px;display:none;min-width:230px}
+  .menu.open{display:block;animation:pop .25s ease}
+  .menu a{display:block;padding:10px 16px;border-radius:14px;color:var(--purple);font-weight:700;text-decoration:none}
+  .menu a:hover{background:var(--soft)}
+
+  /* HERO */
+  .hero{position:relative;min-height:600px;color:#fff;overflow:hidden;background:
+    radial-gradient(circle at 85% 20%,rgba(255,189,0,.35),transparent 38%),
+    radial-gradient(circle at 10% 90%,rgba(93,186,212,.55),transparent 45%),
+    linear-gradient(135deg,var(--purple) 0%,#6a1a96 45%,var(--teal) 100%)}
+  .hero .wrap{position:relative;z-index:3;padding-top:200px;padding-bottom:150px}
+  .hero h1{font-size:clamp(2.6rem,7vw,5.2rem);font-weight:900;letter-spacing:-1.5px;max-width:760px}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--yellow),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+  .hero p.lead{font-size:1.3rem;max-width:560px;margin-top:18px;font-weight:300}
+  .ribbon{position:absolute;right:0;bottom:120px;z-index:4;border:0;cursor:pointer;font-family:inherit;color:#fff;font-weight:900;font-style:italic;font-size:1.35rem;padding:18px 44px 18px 64px;background:linear-gradient(90deg,var(--orange),var(--yellow));clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);border-radius:0;transition:padding .2s}
+  .ribbon:hover{padding-left:80px}
+  .heroLink{display:inline-block;margin-top:26px;color:#fff;font-weight:700;text-decoration:none;border-bottom:3px solid var(--yellow);padding-bottom:2px}
+  .bgball{position:absolute;z-index:2;opacity:.95;filter:drop-shadow(0 20px 20px rgba(0,0,0,.25))}
+  .b1{width:150px;right:12%;top:170px;animation:floaty 4.2s ease-in-out infinite}
+  .b2{width:80px;right:34%;top:120px;animation:floaty 3.1s ease-in-out infinite .6s}
+  .b3{width:56px;right:6%;top:360px;animation:floaty 3.6s ease-in-out infinite 1.1s}
+  .spin{animation:spin 9s linear infinite}
+  .net{position:absolute;left:0;right:0;bottom:0;z-index:2;height:100px}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-34px) rotate(25deg)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+
+  /* SECTIONS */
+  section.sec{padding:84px 0 40px}
+  section.alt{background:var(--soft);border-radius:60px 0 60px 0;margin:30px 0;padding-bottom:70px}
+  .kicker{display:inline-block;color:#fff;font-weight:700;font-style:italic;padding:5px 26px 5px 20px;margin-bottom:14px;background:linear-gradient(90deg,var(--teal),var(--teal2));clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
+  .intro{max-width:720px;font-size:1.1rem;margin-top:10px}
+  .card{background:#fff;border-radius:26px;padding:26px 28px;box-shadow:0 10px 34px rgba(80,11,117,.09);margin-top:22px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-top:26px}
+  .stat{background:#fff;border-radius:26px;padding:22px;text-align:center;box-shadow:0 10px 30px rgba(80,11,117,.09)}
+  .stat b{display:block;font-size:3rem;font-weight:900;line-height:1;background:linear-gradient(135deg,var(--teal),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+  .stat span{font-size:.95rem}
+  table{border-collapse:collapse;width:100%;font-size:.95rem}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+  th{color:var(--purple);font-weight:700;font-size:.85rem}
+  td.c,th.c{text-align:center}
+  .scroll{overflow-x:auto}
+  .note{background:#fff4e6;border-left:6px solid var(--orange);border-radius:6px 18px 18px 6px;padding:12px 16px;margin:14px 0}
+
+  /* ACCORDION */
+  details{background:#fff;border-radius:22px;box-shadow:0 8px 26px rgba(80,11,117,.08);margin-top:14px;overflow:hidden}
+  summary{cursor:pointer;list-style:none;padding:18px 24px;font-weight:900;font-size:1.15rem;color:var(--purple);display:flex;justify-content:space-between;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:1.4rem;line-height:1;transition:transform .25s}
+  details[open] summary::after{transform:rotate(45deg);background:var(--orange)}
+  details .in{padding:0 24px 20px}
+
+  /* TEAMS */
+  .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:16px;margin-top:26px}
+  .team{background:#fff;border-radius:26px;padding:18px 20px;box-shadow:0 10px 30px rgba(80,11,117,.09);position:relative;overflow:hidden;transition:transform .25s}
+  .team:hover{transform:translateY(-4px) rotate(-.6deg)}
+  .team::before{content:"";position:absolute;right:-30px;top:-30px;width:100px;height:100px;border-radius:50%;background:var(--c);opacity:.14}
+  .team h4{font-size:1.5rem;font-weight:900;color:var(--purple)}
+  .team .poolTag{position:absolute;right:16px;top:16px;background:var(--c);color:#fff;border-radius:14px;padding:2px 12px;font-weight:700;font-size:.85rem}
+  .dots{display:flex;gap:5px;margin:10px 0 8px}
+  .dots i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+  .dots i.w{background:transparent;border:2px dashed var(--c)}
+  .meter{height:9px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+  .meter b{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--yellow));border-radius:6px;transition:width .6s}
+  .small{font-size:.85rem;color:#7b7b7a}
+  .place{position:absolute;right:14px;bottom:12px;font-size:1.8rem}
+
+  /* POOLS */
+  .poolgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px;margin-top:26px}
+  .pool{background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 10px 34px rgba(80,11,117,.1)}
+  .pool h3{margin:0;padding:16px 22px;color:#fff;font-weight:900;font-size:1.3rem;background:var(--c);display:flex;justify-content:space-between}
+  .pool h3 small{font-weight:400;font-size:.9rem;opacity:.9}
+  .pool table{margin:6px 0 10px}
+  .pool td,.pool th{padding:8px 7px;font-size:.88rem}
+  .pool tr.q td{background:rgba(0,146,188,.1)}
+  .pool tr.q td:first-child{box-shadow:inset 5px 0 0 var(--teal)}
+  .pool tr.t td{background:rgba(255,189,0,.18)}
+  .pool tr.t td:first-child{box-shadow:inset 5px 0 0 var(--yellow)}
+  .pool td.n{font-weight:900;color:var(--purple)}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;margin-top:14px}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+  .sched td{vertical-align:middle;padding:10px 8px}
+  .sched td.tm{font-weight:900;color:var(--purple);white-space:nowrap}
+  .sched tr.now td{background:#fff4e6}
+  .mt{display:flex;align-items:center;justify-content:center;gap:7px;font-size:.88rem;white-space:nowrap}
+  .mt .sc{background:var(--soft);border-radius:12px;padding:1px 9px;font-weight:900;color:var(--purple);min-width:62px;text-align:center}
+  .mt .sc.pending{color:#b9b0c2;font-weight:400}
+  .mt .w{font-weight:900;color:var(--purple)}
+  .mt.fresh .sc{animation:pop .5s ease}
+  .tag{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:4px}
+
+  /* BRACKET */
+  .bracket{display:grid;grid-template-columns:repeat(3,minmax(250px,1fr));gap:34px;margin-top:30px;min-width:820px}
+  .bcol{display:flex;flex-direction:column;justify-content:space-around;gap:16px;position:relative}
+  .bcol h4{color:var(--purple);font-weight:900;font-size:1rem;text-align:center;margin-bottom:4px}
+  .bcol h4 small{display:block;font-weight:400;color:#7b7b7a}
+  .match{background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(80,11,117,.12);overflow:hidden;position:relative}
+  .match .id{background:var(--soft);color:var(--purple);font-size:.75rem;font-weight:700;padding:5px 16px}
+  .match .r{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;font-weight:700;border-top:1px solid var(--line)}
+  .match .r.win{background:linear-gradient(90deg,rgba(0,146,188,.14),rgba(93,186,212,.05))}
+  .match .r.win b{color:var(--teal)}
+  .match .r.ph{color:#9b93a6;font-weight:400;font-style:italic}
+  .match .r b{font-size:1.1rem}
+  .match.final{border:3px solid var(--yellow)}
+  .match.final .id{background:linear-gradient(90deg,var(--orange),var(--yellow));color:#fff}
+  .match.fresh{animation:pop .5s ease}
+
+  /* PODIUM */
+  .podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin-top:40px;min-height:300px}
+  .pod{width:min(220px,30%);text-align:center}
+  .pod .who{font-weight:900;font-size:1.5rem;color:var(--purple);margin-bottom:6px}
+  .pod .who small{display:block;font-size:.8rem;font-weight:400;color:#7b7b7a}
+  .pod .blk{border-radius:22px 22px 0 0;color:#fff;font-size:3rem;font-weight:900;display:grid;place-items:start center;padding-top:14px;transform-origin:bottom;transition:transform .8s cubic-bezier(.2,1.4,.4,1)}
+  .pod.p1 .blk{height:210px;background:linear-gradient(180deg,var(--yellow),var(--orange))}
+  .pod.p2 .blk{height:150px;background:linear-gradient(180deg,var(--teal2),var(--teal))}
+  .pod.p3 .blk{height:110px;background:linear-gradient(180deg,var(--pink),var(--red))}
+  .podium.ghost .blk{transform:scaleY(.12);opacity:.35}
+  .podium.ghost .who{opacity:.35}
+  .champ{text-align:center;margin-top:26px;font-size:1.2rem}
+  .champ b{font-size:2.4rem;font-weight:900;display:block;background:linear-gradient(90deg,var(--orange),var(--red),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:30px}
+
+  /* CONTROL BAR */
+  #bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;background:#fff;border-radius:34px;box-shadow:0 14px 50px rgba(80,11,117,.35);padding:12px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(1060px,calc(100% - 24px))}
+  .steps{display:flex;gap:4px;flex:1 1 280px;min-width:240px}
+  .steps div{flex:1;text-align:center;font-size:.68rem;font-weight:700;color:#a99bb7;padding-top:2px}
+  .steps div i{display:block;height:8px;border-radius:5px;background:var(--line);margin-bottom:3px;transition:background .3s}
+  .steps div.done i{background:linear-gradient(90deg,var(--teal),var(--teal2))}
+  .steps div.cur i{background:linear-gradient(90deg,var(--orange),var(--yellow))}
+  .steps div.cur{color:var(--orange)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .btn{border:0;font-family:inherit;font-weight:700;font-size:.95rem;padding:11px 20px;border-radius:26px;cursor:pointer;transition:transform .15s,opacity .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .btn.main{background:linear-gradient(90deg,var(--orange),var(--yellow));color:#fff;font-style:italic;font-weight:900}
+  .btn.teal{background:var(--teal);color:#fff}
+  .btn.ghost{background:var(--soft);color:var(--purple)}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+  footer{text-align:center;padding:40px 24px;color:#7b7b7a;font-size:.9rem}
+  @media (max-width:760px){
+    .logotab{padding:12px 28px 14px 16px}.logo{font-size:2.2rem}.logosub{display:none}
+    .ribbon{bottom:110px;font-size:1.1rem;padding:14px 26px 14px 44px}
+    .bgball{display:none}
+    h2{font-size:1.8rem}
+    .hero .wrap{padding-top:150px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media print{header,#bar,#confetti{display:none}}
+
+  /* EXTRA */
+  .slider{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border-radius:26px;padding:16px 24px;box-shadow:0 10px 30px rgba(80,11,117,.09);margin-top:20px}
+  .slider label{font-weight:700;color:var(--purple)}
+  .slider input[type=range]{flex:1 1 220px;accent-color:var(--teal)}
+  .slider output{font-weight:900;color:var(--teal);min-width:46px;text-align:right}
+  .mrow{display:flex;align-items:center;gap:8px;font-size:.8rem;margin-top:5px}
+  .mrow span{width:22px;text-align:center}
+  .mrow .meter{flex:1;margin:0}
+  .comp{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .comp em{font-style:normal;background:var(--soft);color:var(--purple);border-radius:12px;padding:1px 10px;font-size:.78rem;font-weight:700}
+  .blocks{display:grid;gap:22px;margin-top:26px}
+  .blk3{background:#fff;border-radius:26px;box-shadow:0 10px 34px rgba(80,11,117,.1);overflow:hidden}
+  .blk3 > h3{margin:0;padding:14px 24px;background:linear-gradient(90deg,var(--purple),var(--purple2));color:#fff;font-weight:900;font-size:1.2rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  .blk3 > h3 small{font-weight:400;opacity:.9}
+  .blk3 table{margin:0}
+  .blk3 th{background:var(--soft)}
+  .blk3 td{vertical-align:top;padding:10px 12px}
+  .blk3 tr.now td{background:#fff4e6}
+  .spill{display:inline-block;border-radius:14px;padding:1px 10px;font-weight:700;font-size:.78rem;color:#fff;background:var(--c)}
+  .ml{display:flex;align-items:center;justify-content:center;gap:6px;font-size:.84rem;padding:3px 0;white-space:nowrap}
+  .ml i{font-style:normal;color:#9b93a6;font-size:.7rem;width:42px;text-align:right}
+  .ml .sc{background:var(--soft);border-radius:12px;padding:0 8px;font-weight:900;color:var(--purple);min-width:58px;text-align:center}
+  .ml .sc.pending{color:#b9b0c2;font-weight:400}
+  .ml .w{font-weight:900;color:var(--purple)}
+  .ml.fresh .sc{animation:pop .5s ease}
+  .ml sup{color:var(--orange);font-weight:700;font-size:.62rem}
+  .pool td,.pool th{padding:8px 5px}
+  .pool tr.q td{background:rgba(0,146,188,.1)}
+  .pool tr.q td:first-child{box-shadow:inset 5px 0 0 var(--teal)}
+  .rank12 td:first-child{font-weight:900;color:var(--purple)}
+  .mini{font-size:.82rem;color:#7b7b7a}
+.logosvg{height:46px;width:auto;display:block;overflow:visible}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="vb" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="#fff"/>
+      <path d="M50 2C34 24 34 76 50 98" fill="none" stroke="#ffbd00" stroke-width="9"/>
+      <path d="M6 30C30 44 70 44 94 30" fill="none" stroke="#0092bc" stroke-width="9"/>
+      <path d="M6 70C30 56 70 56 94 70" fill="none" stroke="#ffbd00" stroke-width="9"/>
+      <path d="M50 2C66 24 66 76 50 98" fill="none" stroke="#0092bc" stroke-width="9"/>
+      <circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="3"/>
+    </symbol>
+    <symbol id="bb" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="#fff"/>
+      <polygon points="50,30 69,44 62,66 38,66 31,44" fill="#141414"/>
+      <path d="M50 30V4M69 44L94 36M62 66L78 88M38 66L22 88M31 44L6 36" stroke="#141414" stroke-width="4" fill="none"/>
+      <circle cx="50" cy="50" r="48" fill="none" stroke="#e6dfee" stroke-width="3"/>
+    </symbol>
+    <symbol id="fr" viewBox="0 0 100 100">
+      <path d="M50 8L84 74H16Z" fill="#fff" stroke="#e6dfee" stroke-width="3"/>
+      <path d="M50 8L40 74M50 8L60 74M30 40H70M23 58H77" stroke="#5dbad4" stroke-width="3" fill="none"/>
+      <circle cx="50" cy="84" r="14" fill="#d31a43"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <a class="logotab" href="#top">
+    <div class="logo"><svg class="logosvg" viewBox="0 0 150 72" aria-label="jfc"><defs>
+<linearGradient id="gj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0092bc"/><stop offset="1" stop-color="#5dbad4"/></linearGradient>
+<linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d31a43"/><stop offset="1" stop-color="#ff4a6d"/></linearGradient>
+<linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3831c"/><stop offset="1" stop-color="#ffbd00"/></linearGradient></defs>
+<g fill="none" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="44" cy="10" r="8" fill="#0092bc" stroke="none"/>
+<path d="M41 28 L30 54 Q26 66 14 66 Q8 66 5 63" stroke="url(#gj)"/>
+<path d="M82 18 Q86 8 96 8 L101 8 M85 27 L72 66 M74 30 L96 30" stroke="url(#gf)"/>
+<path d="M142 34 Q136 28 126 28 Q112 28 108 44 Q104 62 120 62 Q132 62 138 54" stroke="url(#gc)"/>
+</g></svg></div>
+    <div class="logosub">Finns<br>toernooi</div>
+  </a>
+  <div class="topright">
+    <button class="circ" title="Nieuw toernooi" onclick="newTournament()">&#8635;</button>
+    <button class="menubtn" id="menuBtn"><i></i>Menu</button>
+    <nav class="menu" id="menu">
+      <a href="#overzicht">1. Overzicht</a>
+      <a href="#teams">2. Teams</a>
+      <a href="#schema">3. Schema en uitslagen</a>
+      <a href="#poules">4. Stand van de poules</a>
+      <a href="#finales">5. Finales</a>
+      <a href="#podium">6. Podium</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <svg class="net" preserveAspectRatio="none">
+    <defs><pattern id="netp" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H24M0 0V24" stroke="#fff" stroke-opacity=".38" stroke-width="1.6" fill="none"/></pattern></defs>
+    <rect width="100%" height="100" fill="url(#netp)"/>
+    <rect width="100%" height="12" fill="#fff"/>
+  </svg>
+  <svg class="bgball b1 spin" viewBox="0 0 100 100"><use href="#vb"/></svg>
+  <svg class="bgball b2 spin" viewBox="0 0 100 100"><use href="#bb"/></svg>
+  <svg class="bgball b3 spin" viewBox="0 0 100 100"><use href="#fr"/></svg>
+  <div class="wrap">
+    <h1>Finns <em>toernooi</em></h1>
+    <p class="lead">Mijn toernooi: 90 leerlingen, 18 teams, 3 sporten en 180 minuten. Bekijk het schema en laat het hele toernooi door de computer spelen.</p>
+    <a class="heroLink" href="#overzicht">Naar het overzicht</a>
+  </div>
+  <button class="ribbon" onclick="startAuto()">simuleer het hele toernooi</button>
+</div>
+
+<main>
+
+<section class="sec" id="overzicht">
+  <div class="wrap">
+    <span class="kicker">Hoofdstuk 1</span>
+    <h2>Zo werkt het toernooi</h2>
+    <p class="intro">Drie klassen havo 4 doen mee. Elk team speelt volleybal, badminton en voetbal. De 6 winnaars van de poules spelen daarna nog tegen elkaar om de finale.</p>
+
+    <div class="stats">
+      <div class="stat"><b>90</b><span>leerlingen</span></div>
+      <div class="stat"><b>18</b><span>teams van 5 leerlingen</span></div>
+      <div class="stat"><b>6</b><span>poules van 3 teams</span></div>
+      <div class="stat"><b>59</b><span>wedstrijden</span></div>
+    </div>
+
+    <details open>
+      <summary>De drie sporten</summary>
+      <div class="in scroll">
+        <table>
+          <tr><th>Sport</th><th class="c">In het veld</th><th class="c">Velden</th><th>Regels</th></tr>
+          <tr><td>🏐 Volleybal</td><td class="c">4 (en 1 wissel)</td><td class="c">1 en 2</td><td>Maximaal 3 keer raken, dan over het net. Niet vangen of vasthouden. De bal moet binnen de lijnen komen. Een bal op de lijn is goed. Je krijgt een punt als de bal bij de tegenstander op de grond valt, of als die de bal in het net of buiten het veld slaat.</td></tr>
+          <tr><td>🏸 Badminton</td><td class="c">2 (en 3 wissels)</td><td class="c">3 en 4</td><td>Sla de shuttle over het net. Hij mag niet op de grond komen aan jouw kant. Je raakt de shuttle 1 keer en slaat hem meteen terug. Slaat iemand hem buiten de lijnen of in het net, dan krijgt de tegenstander een punt.</td></tr>
+          <tr><td>⚽ Voetbal (zaal)</td><td class="c">5 met keeper</td><td class="c">5 en 6</td><td>Geen handen of armen, alleen de keeper in zijn eigen doelgebied. Een goal is 1 punt. Gaat de bal uit, dan speelt de tegenstander hem in. Bij een overtreding is er een vrije trap, in het strafschopgebied een penalty. Geen glijdende tackle.</td></tr>
+        </table>
+        <p class="small" style="margin-top:10px">Bij volleybal en badminton wissel ik elke 2 minuten, zodat iedereen speelt.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Zo gaat de dag</summary>
+      <div class="in scroll">
+        <table>
+          <tr><th>Tijd</th><th>Wat gebeurt er</th></tr>
+          <tr><td>09:00 tot 09:05</td><td>Opening en uitleg</td></tr>
+          <tr><td>09:05 tot 09:45</td><td>Blok 1: ronde 1, 2 en 3</td></tr>
+          <tr><td>09:45 tot 09:50</td><td>Doorwisselen naar de volgende sport</td></tr>
+          <tr><td>09:50 tot 10:30</td><td>Blok 2: ronde 4, 5 en 6</td></tr>
+          <tr><td>10:30 tot 10:35</td><td>Doorwisselen naar de volgende sport</td></tr>
+          <tr><td>10:35 tot 11:15</td><td>Blok 3: ronde 7, 8 en 9</td></tr>
+          <tr><td>11:15 tot 11:25</td><td>Pauze en poulewinnaars bepalen</td></tr>
+          <tr><td>11:25 tot 11:35</td><td>Ronde 10: halve finales en wedstrijd om de vijfde plaats</td></tr>
+          <tr><td>11:35 tot 11:40</td><td>Pauze</td></tr>
+          <tr><td>11:40 tot 11:50</td><td>Ronde 11: finale en wedstrijd om de derde plaats</td></tr>
+          <tr><td>11:50 tot 11:55</td><td>Prijsuitreiking</td></tr>
+          <tr><td>11:55 tot 12:00</td><td>Opruimen</td></tr>
+        </table>
+      </div>
+    </details>
+
+    <details>
+      <summary>Punten en stand</summary>
+      <div class="in">
+        <ul>
+          <li>Winst is 3 punten, gelijkspel 1 punt en verlies 0 punten.</li>
+          <li>Bij gelijk eindigen in een poule kijk ik eerst naar de onderlinge wedstrijden van de teams. Als dat ook gelijk is, loot ik.</li>
+          <li>De 6 poulewinnaars staan op volgorde van punten. Bij gelijk loot ik.</li>
+          <li>Plek 1 speelt tegen plek 4 en plek 2 tegen plek 3. Plek 5 speelt tegen plek 6. Daarna zijn er een finale en een wedstrijd om de derde plaats.</li>
+          <li>Een sterretje bij een uitslag betekent dat het gelijk was en dat het eerstvolgende punt de wedstrijd besliste. Dat kan alleen in de finaleronden.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="sec alt" id="teams">
+  <div class="wrap">
+    <span class="kicker">Hoofdstuk 2</span>
+    <h2>De 18 teams</h2>
+    <p class="intro">Elk team heeft 5 leerlingen. Ik heb ze eerlijk verdeeld over sterke spelers, gemiddelde spelers en beginners. Team 1, 4, 7, 10, 13 en 16 hebben 2 sterke spelers en 2 beginners. De andere teams hebben 1 sterke speler, 3 gemiddelde en 1 beginner. Met het schuifje maak je de teams meer of minder gelijk.</p>
+    <div class="slider">
+      <label for="spread">Verschil tussen de teams</label>
+      <input type="range" id="spread" min="0" max="100" value="30">
+      <output id="spreadOut">30</output>
+    </div>
+    <div class="teams" id="teamgrid"></div>
+  </div>
+</section>
+
+<section class="sec" id="schema">
+  <div class="wrap">
+    <span class="kicker">Hoofdstuk 3</span>
+    <h2>Schema en uitslagen</h2>
+    <p class="intro">Elk blok heeft 3 rondes van 10 minuten, met 5 minuten pauze. Op elk veld speelt een poule. Het team dat niet speelt, is scheidsrechter en houdt de score bij. De uitslagen komen erbij tijdens het toernooi.</p>
+    <div class="blocks" id="blocks"></div>
+  </div>
+</section>
+
+<section class="sec alt" id="poules">
+  <div class="wrap">
+    <span class="kicker">Hoofdstuk 4</span>
+    <h2>Stand van de poules</h2>
+    <p class="intro">V, B en F zijn de punten bij volleybal, badminton en voetbal. De nummer 1 van elke poule gaat door naar de finaleronden.</p>
+    <div class="poolgrid" id="poolgrid"></div>
+    <div class="legend"><span><i style="background:rgba(0,146,188,.35)"></i>Poulewinnaar</span></div>
+    <div class="card scroll">
+      <h3 style="margin-top:0">De 6 poulewinnaars</h3>
+      <table id="seeds"></table>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="finales">
+  <div class="wrap">
+    <span class="kicker">Hoofdstuk 5</span>
+    <h2>De finaleronden</h2>
+    <p class="intro">Alle finalewedstrijden zijn in volleybal en duren 10 minuten. Is het gelijk, dan wint het team dat het eerstvolgende punt maakt.</p>
+    <div class="scroll"><div class="bracket" id="bracket"></div></div>
+  </div>
+</section>
+
+<section class="sec alt" id="podium">
+  <div class="wrap">
+    <span class="kicker">Hoofdstuk 6</span>
+    <h2>Het podium</h2>
+    <div id="podiumBox"></div>
+    <div class="facts" id="facts"></div>
+    <div class="card scroll" id="rankCard" style="display:none">
+      <h3 style="margin-top:0">Eindstand van alle teams</h3>
+      <table id="rankTable"></table>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>Finns toernooi. Fictief toernooi voor BSM havo 4. Alle uitslagen worden door de computer verzonnen.</footer>
+
+<div id="bar">
+  <div class="steps" id="steps"></div>
+  <div class="btns">
+    <button class="btn main" id="bPlay" onclick="togglePlay()">Simuleer hele toernooi</button>
+    <button class="btn teal" id="bNext" onclick="nextStep()">Volgende ronde</button>
+    <button class="btn ghost" id="bAll" onclick="finishNow()">Meteen klaar</button>
+    <button class="btn ghost" onclick="newTournament()">Nieuw toernooi</button>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ============ DATA ============ */
+const POOL_COL = ['#0092bc','#d31a43','#f3831c','#500b75','#5dbad4','#ff4a6d'];
+const SP = {
+  v:{name:'Volleybal', icon:'🏐'},
+  b:{name:'Badminton', icon:'🏸'},
+  f:{name:'Voetbal', icon:'⚽'}
+};
+/* per blok: per poule de sport en het veld */
+const BLOK = [
+  [['v',1],['v',2],['b',3],['b',4],['f',5],['f',6]],
+  [['b',3],['b',4],['f',5],['f',6],['v',1],['v',2]],
+  [['f',5],['f',6],['v',1],['v',2],['b',3],['b',4]]
+];
+const TIMES = [['09:05','09:15'],['09:20','09:30'],['09:35','09:45'],['09:50','10:00'],['10:05','10:15'],['10:20','10:30'],['10:35','10:45'],['10:50','11:00'],['11:05','11:15']];
+const PAIRS = [[0,1,2],[0,2,1],[1,2,0]]; /* eerste team, tweede team, scheidsrechter */
+const STEP_LABELS = ['R1','R2','R3','R4','R5','R6','R7','R8','R9','R10','R11'];
+const LAST = 11;
+
+let teams = [], T = null, step = 0, timer = null, lastShown = -1;
+const tm = id => teams[id];
+const $ = s => document.querySelector(s);
+const col = id => POOL_COL[tm(id).pool];
+const dot = id => '<i class="tag" style="--c:'+col(id)+'"></i>';
+
+/* ============ TEAMS ============ */
+function makeTeams(spread){
+  teams = [null];
+  const k = spread/100;
+  for(let n=1;n<=18;n++){
+    const r = () => Math.max(0.35, 1 + (Math.random()*2-1)*k);
+    teams.push({
+      id:n, name:'Team '+n, pool:Math.floor((n-1)/3), type2:((n-1)%3===0),
+      str:{v:r(), b:r(), f:r()}, lot:Math.random()
+    });
+  }
+}
+
+/* ============ SIMULATIE ============ */
+function pwin(sa,sb){ return Math.min(.9, Math.max(.1, .5 + .8*(sa-sb)/(sa+sb))); }
+function pois(l){ const L=Math.exp(-l); let k=0,p=1; do{ k++; p*=Math.random(); }while(p>L); return k-1; }
+function simMatch(sport,A,B,noDraw){
+  const sa = tm(A).str[sport], sb = tm(B).str[sport];
+  let x=0,y=0,star=false;
+  if(sport==='f'){
+    const avg=(sa+sb)/2, la=1.3*Math.pow(sa/avg,1.5), lb=1.3*Math.pow(sb/avg,1.5);
+    x=pois(la); y=pois(lb);
+  } else {
+    const n = sport==='v' ? 24+Math.floor(Math.random()*7) : 28+Math.floor(Math.random()*9);
+    const p = pwin(sa,sb);
+    for(let i=0;i<n;i++){ if(Math.random()<p) x++; else y++; }
+    if(noDraw){ while(x===y){ star=true; if(Math.random()<p) x++; else y++; } }
+  }
+  return {a:A,b:B,sa:x,sb:y,star};
+}
+
+function standings(pool, upTo){
+  const ids = [1,2,3].map(i=>3*pool+i);
+  const rows = {};
+  ids.forEach(id=>rows[id]={id,pool,pts:0,w:0,d:0,l:0,g:0,v:0,b:0,f:0,lotted:false});
+  const ms = T.pm.filter(m=>m.pool===pool && m.round<=upTo);
+  ms.forEach(m=>{
+    const A=rows[m.a], B=rows[m.b]; A.g++; B.g++;
+    let pa=0,pb=0;
+    if(m.sa>m.sb){ pa=3; A.w++; B.l++; } else if(m.sa<m.sb){ pb=3; B.w++; A.l++; } else { pa=1; pb=1; A.d++; B.d++; }
+    A.pts+=pa; B.pts+=pb; A[m.sport]+=pa; B[m.sport]+=pb;
+  });
+  const h2h = (x,y)=>{ let px=0,py=0; ms.forEach(m=>{ if((m.a===x&&m.b===y)||(m.a===y&&m.b===x)){
+      const s1=m.a===x?m.sa:m.sb, s2=m.a===x?m.sb:m.sa; if(s1>s2) px+=3; else if(s1<s2) py+=3; else {px++;py++;} } }); return px-py; };
+  const list = Object.values(rows).sort((p,q)=>q.pts-p.pts);
+  /* gelijke stand: onderling bij 2 teams, anders loting */
+  let i=0;
+  while(i<list.length){
+    let j=i; while(j+1<list.length && list[j+1].pts===list[i].pts) j++;
+    const grp = list.slice(i,j+1);
+    if(grp.length===2){
+      const d = h2h(grp[0].id,grp[1].id);
+      if(d<0) grp.reverse();
+      else if(d===0){ grp.sort((p,q)=>tm(q.id).lot-tm(p.id).lot); grp.forEach(r=>r.lotted=true); }
+    } else if(grp.length>2){
+      grp.sort((p,q)=>tm(q.id).lot-tm(p.id).lot); grp.forEach(r=>r.lotted=true);
+    }
+    grp.forEach((r,k)=>list[i+k]=r);
+    i=j+1;
+  }
+  return list;
+}
+
+function buildTournament(){
+  const t = {pm:[], ko:{}};
+  T = t; /* standings gebruikt T */
+  for(let r=0;r<9;r++){
+    const blok = Math.floor(r/3), rr = r%3;
+    for(let p=0;p<6;p++){
+      const [sport,veld] = BLOK[blok][p];
+      const ids = [3*p+1,3*p+2,3*p+3], [ia,ib,ir] = PAIRS[rr];
+      const m = simMatch(sport, ids[ia], ids[ib], false);
+      Object.assign(m,{round:r+1,pool:p,sport,veld,ref:ids[ir]});
+      t.pm.push(m);
+    }
+  }
+  /* eindstanden van de poules */
+  t.pools = [0,1,2,3,4,5].map(p=>standings(p,9));
+  const winners = t.pools.map(s=>s[0]).sort((p,q)=>q.pts-p.pts || tm(q.id).lot-tm(p.id).lot);
+  t.seeds = winners;
+  const S = winners.map(w=>w.id);
+  const ko = (a,b)=>{ const m=simMatch('v',a,b,true); m.winner=m.sa>m.sb?a:b; m.loser=m.sa>m.sb?b:a; return m; };
+  const hf1 = ko(S[0],S[3]); hf1.plek=[1,4];
+  const hf2 = ko(S[1],S[2]); hf2.plek=[2,3];
+  const p5 = ko(S[4],S[5]); p5.plek=[5,6];
+  const fin = ko(hf1.winner,hf2.winner);
+  const br = ko(hf1.loser,hf2.loser);
+  t.ko = {hf:[hf1,hf2], p5, fin, br};
+  /* eindplaatsen */
+  const place = {}; place[fin.winner]=1; place[fin.loser]=2; place[br.winner]=3; place[br.loser]=4; place[p5.winner]=5; place[p5.loser]=6;
+  const rest = (idx)=>t.pools.map(s=>s[idx]).sort((p,q)=>q.pts-p.pts || tm(q.id).lot-tm(p.id).lot);
+  let n=7; rest(1).forEach(r=>place[r.id]=n++); rest(2).forEach(r=>place[r.id]=n++);
+  t.place = place;
+  return t;
+}
+
+/* ============ WEERGAVE ============ */
+const pts = (id,upTo)=>{ const s=standings(tm(id).pool,upTo).find(r=>r.id===id); return s; };
+
+function renderTeams(){
+  const up = Math.min(step,9);
+  $('#teamgrid').innerHTML = teams.slice(1).map(t=>{
+    const s = pts(t.id,up);
+    const bar = k=>{ const w=Math.max(6,Math.min(100,(t.str[k]-0.2)/1.8*100)); return '<div class="mrow"><span>'+SP[k].icon+'</span><div class="meter"><b style="width:'+w+'%"></b></div></div>'; };
+    const comp = t.type2 ? ['2 sterk','1 gemiddeld','2 beginner'] : ['1 sterk','3 gemiddeld','1 beginner'];
+    return '<div class="team" style="--c:'+POOL_COL[t.pool]+'"><span class="poolTag">Poule '+(t.pool+1)+'</span>'
+      +'<h4>'+t.name+'</h4>'
+      +'<div class="comp">'+comp.map(c=>'<em>'+c+'</em>').join('')+'</div>'
+      +bar('v')+bar('b')+bar('f')
+      +'<div class="small" style="margin-top:8px">'+(step>0?'Poulepunten: <b>'+s.pts+'</b>':'Nog niet gespeeld')+'</div>'
+      +(T.place && step>=LAST ? '<div class="place">'+({1:'🥇',2:'🥈',3:'🥉'}[T.place[t.id]]||'')+'</div>' : '')
+      +'</div>';
+  }).join('');
+}
+
+function matchCell(m){
+  const done = step>=m.round;
+  const fresh = done && step===m.round && lastShown!==step ? ' fresh' : '';
+  const wa = done && m.sa>m.sb, wb = done && m.sb>m.sa;
+  return '<div class="mt'+fresh+'"><span class="'+(wa?'w':'')+'">'+dot(m.a)+tm(m.a).name+'</span>'
+    +'<span class="sc'+(done?'':' pending')+'">'+(done?m.sa+' : '+m.sb:'? : ?')+'</span>'
+    +'<span class="'+(wb?'w':'')+'">'+tm(m.b).name+dot(m.b)+'</span></div>';
+}
+function renderBlocks(){
+  const titles = ['Blok 1','Blok 2','Blok 3'];
+  const spans = [['09:05','09:45'],['09:50','10:30'],['10:35','11:15']];
+  let h='';
+  for(let b=0;b<3;b++){
+    h += '<div class="blk3"><h3>'+titles[b]+'<small>'+spans[b][0]+' tot '+spans[b][1]+', ronde '+(b*3+1)+' tot en met '+(b*3+3)+'</small></h3><div class="scroll"><table class="sched">'
+      +'<tr><th>Ronde</th><th>Tijd</th><th>Poule</th><th>Sport</th><th class="c">Veld</th><th class="c">Wedstrijd</th><th>Scheids</th></tr>';
+    for(let rr=0;rr<3;rr++){
+      const r = b*3+rr+1;
+      T.pm.filter(m=>m.round===r).forEach((m,i)=>{
+        h += '<tr class="'+(step===r?'now':'')+'">'
+          +(i===0?'<td rowspan="6" class="tm">'+r+'</td><td rowspan="6" class="tm">'+TIMES[r-1][0]+'<br><span class="small">tot '+TIMES[r-1][1]+'</span></td>':'')
+          +'<td><span class="spill" style="--c:'+POOL_COL[m.pool]+'">Poule '+(m.pool+1)+'</span></td>'
+          +'<td>'+SP[m.sport].icon+' '+SP[m.sport].name+'</td>'
+          +'<td class="c">'+m.veld+'</td>'
+          +'<td>'+matchCell(m)+'</td>'
+          +'<td class="small">'+tm(m.ref).name+'</td></tr>';
+      });
+    }
+    h += '</table></div></div>';
+  }
+  $('#blocks').innerHTML = h;
+}
+
+function renderPools(){
+  const up = Math.min(step,9);
+  $('#poolgrid').innerHTML = [0,1,2,3,4,5].map(p=>{
+    const s = standings(p,up);
+    const rows = s.map((r,i)=>'<tr class="'+(i===0&&step>=9?'q':'')+'"><td class="n">'+(i+1)+'</td><td><b>'+tm(r.id).name+'</b>'+(r.lotted&&up>=9?' <span class="small">(geloot)</span>':'')+'</td>'
+      +'<td class="c">'+r.g+'</td><td class="c">'+r.v+'</td><td class="c">'+r.b+'</td><td class="c">'+r.f+'</td><td class="c"><b>'+r.pts+'</b></td></tr>').join('');
+    return '<div class="pool" style="--c:'+POOL_COL[p]+'"><h3>Poule '+(p+1)+'<small>Team '+(3*p+1)+' tot en met '+(3*p+3)+'</small></h3>'
+      +'<table><tr><th class="c">#</th><th>Team</th><th class="c">G</th><th class="c">V</th><th class="c">B</th><th class="c">F</th><th class="c">Punten</th></tr>'+rows+'</table></div>';
+  }).join('');
+
+  let h = '<tr><th class="c">Plek</th><th>Team</th><th class="c">Poule</th><th class="c">Punten</th><th>Eerste wedstrijd</th></tr>';
+  if(step>=9){
+    const opp = {1:4,2:3,3:2,4:1,5:6,6:5};
+    T.seeds.forEach((s,i)=>{
+      h += '<tr><td class="c"><b>'+(i+1)+'</b></td><td><b>'+tm(s.id).name+'</b></td><td class="c">'+(s.pool+1)+'</td><td class="c">'+s.pts+'</td><td class="small">tegen plek '+opp[i+1]+(i>3?' (vijfde plaats)':' (halve finale)')+'</td></tr>';
+    });
+  } else {
+    h += '<tr><td colspan="5" class="small">Na ronde 9 staan hier de 6 poulewinnaars op volgorde.</td></tr>';
+  }
+  $('#seeds').innerHTML = h;
+}
+
+function ph(label){ return '<div class="r ph"><span>'+label+'</span></div>'; }
+function koCard(m, labels, teamsAt, scoresAt, cls, info){
+  const known = step>=teamsAt, scored = step>=scoresAt;
+  const fresh = scored && step===scoresAt && lastShown!==step ? ' fresh' : '';
+  let rows;
+  if(!known){ rows = ph(labels[0])+ph(labels[1]); }
+  else {
+    const row = (id,s,win)=>'<div class="r'+(scored&&win?' win':'')+'"><span>'+dot(id)+tm(id).name+'</span><b>'+(scored?s:'')+'</b></div>';
+    rows = row(m.a,m.sa,m.sa>m.sb)+row(m.b,m.sb,m.sb>m.sa);
+  }
+  return '<div class="match '+(cls||'')+fresh+'"><div class="id">'+info+(scored&&m.star?' (eerstvolgende punt beslist)':'')+'</div>'+rows+'</div>';
+}
+function renderKO(){
+  const k = T.ko;
+  const hf = k.hf.map((m,i)=>koCard(m,m.plek.map(p=>'Plek '+p),9,10,'','Halve finale '+(i+1)+', 11:25 tot 11:35, veld '+(i+1))).join('')
+    + koCard(k.p5,['Plek 5','Plek 6'],9,10,'','Vijfde plaats, 11:25 tot 11:35, veld 3');
+  const fin = koCard(k.fin,['Winnaar halve finale 1','Winnaar halve finale 2'],10,11,'final','FINALE, 11:40 tot 11:50, veld 1');
+  const br = koCard(k.br,['Verliezer halve finale 1','Verliezer halve finale 2'],10,11,'','Derde plaats, 11:40 tot 11:50, veld 2');
+  $('#bracket').innerHTML =
+    '<div class="bcol"><h4>Ronde 10<small>11:25</small></h4>'+hf+'</div>'
+   +'<div class="bcol"><h4>Finale<small>11:40</small></h4>'+fin+'</div>'
+   +'<div class="bcol"><h4>Wedstrijd om de derde plaats<small>11:40</small></h4>'+br+'</div>';
+}
+
+function renderPodium(){
+  const done = step>=LAST;
+  const f = T.ko.fin, b = T.ko.br;
+  const p1 = done?tm(f.winner).name:'?', p2 = done?tm(f.loser).name:'?', p3 = done?tm(b.winner).name:'?';
+  $('#podiumBox').innerHTML =
+    '<div class="podium '+(done?'':'ghost')+'">'
+    +'<div class="pod p2"><div class="who">'+p2+'<small>tweede plaats</small></div><div class="blk">2</div></div>'
+    +'<div class="pod p1"><div class="who">'+p1+'<small>kampioen</small></div><div class="blk">1</div></div>'
+    +'<div class="pod p3"><div class="who">'+p3+'<small>derde plaats</small></div><div class="blk">3</div></div>'
+    +'</div>'
+    + (done
+      ? '<div class="champ">Het toernooi is gewonnen door<b>'+p1+'</b>Finale: '+f.sa+' : '+f.sb+'. Vierde plaats: '+tm(b.loser).name+'.</div>'
+      : '<div class="champ small">Het podium verschijnt na de finale. Druk op de oranje knop om het toernooi te spelen.</div>');
+
+  if(!done){ $('#facts').innerHTML=''; $('#rankCard').style.display='none'; return; }
+  const all = [...T.pm, ...T.ko.hf, T.ko.p5, T.ko.fin, T.ko.br];
+  const draws = T.pm.filter(m=>m.sa===m.sb).length;
+  const top = T.pools.map(s=>s[0]).sort((x,y)=>y.pts-x.pts)[0];
+  const close = all.slice().sort((x,y)=>Math.abs(x.sa-x.sb)/(x.sa+x.sb||1)-Math.abs(y.sa-y.sb)/(y.sa+y.sb||1))[0];
+  const nm = m => tm(m.a).name+' tegen '+tm(m.b).name+', '+m.sa+' : '+m.sb;
+  $('#facts').innerHTML =
+    '<div class="stat"><b>'+all.length+'</b><span>wedstrijden gespeeld</span></div>'
+   +'<div class="stat"><b>'+draws+'</b><span>gelijkspelen in de poules</span></div>'
+   +'<div class="stat"><span><b style="font-size:1.6rem">Meeste poulepunten</b>'+tm(top.id).name+' met '+top.pts+' punten</span></div>'
+   +'<div class="stat"><span><b style="font-size:1.6rem">Spannendste wedstrijd</b>'+nm(close)+'</span></div>';
+
+  $('#rankCard').style.display='block';
+  const order = teams.slice(1).slice().sort((x,y)=>T.place[x.id]-T.place[y.id]);
+  const medals = {1:'🥇',2:'🥈',3:'🥉'};
+  const pp = id => T.pools[tm(id).pool].find(r=>r.id===id).pts;
+  $('#rankTable').innerHTML = '<tr><th class="c">Plaats</th><th>Team</th><th class="c">Poule</th><th class="c">Poulepunten</th></tr>'
+    + order.map(t=>'<tr class="rank12"><td class="c">'+(medals[T.place[t.id]]||T.place[t.id])+'</td><td><b>'+t.name+'</b></td><td class="c">'+(t.pool+1)+'</td><td class="c">'+pp(t.id)+'</td></tr>').join('');
+}
+
+function renderBar(){
+  $('#steps').innerHTML = STEP_LABELS.map((l,i)=>'<div class="'+(step>i?'done':step===i?'cur':'')+'"><i></i>'+l+'</div>').join('');
+  const end = step>=LAST;
+  $('#bPlay').textContent = timer ? 'Pauze' : (end ? 'Opnieuw simuleren' : (step>0?'Ga verder':'Simuleer hele toernooi'));
+  $('#bNext').textContent = step>=9 ? 'Volgende finaleronde' : 'Volgende ronde';
+  $('#bNext').disabled = end;
+  $('#bAll').disabled = end;
+}
+
+function render(){
+  renderTeams(); renderBlocks(); renderPools(); renderKO(); renderPodium(); renderBar();
+  lastShown = step;
+}
+
+/* ============ BESTURING ============ */
+function scrollToStep(){
+  const target = step===1 ? '#schema' : step===9 ? '#poules' : step===10 ? '#finales' : step===LAST ? '#podium' : null;
+  if(target) document.querySelector(target).scrollIntoView({behavior:'smooth'});
+}
+function advance(){
+  if(step>=LAST) return;
+  step++;
+  render();
+  scrollToStep();
+  if(step===LAST){ stopTimer(); renderBar(); setTimeout(confetti,500); }
+}
+function stopTimer(){ if(timer){ clearInterval(timer); timer=null; } }
+function startAuto(){
+  if(step>=LAST) newTournament(true);
+  stopTimer();
+  document.querySelector('#schema').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>{ advance(); timer=setInterval(advance,1700); renderBar(); },600);
+}
+function togglePlay(){ if(timer){ stopTimer(); renderBar(); return; } startAuto(); }
+function nextStep(){ stopTimer(); advance(); renderBar(); }
+function finishNow(){
+  stopTimer(); step=LAST; render();
+  document.querySelector('#podium').scrollIntoView({behavior:'smooth'});
+  setTimeout(confetti,500);
+}
+function newTournament(keepScroll){
+  stopTimer();
+  makeTeams(Number($('#spread').value));
+  T = buildTournament(); step=0; lastShown=-1; render();
+  if(keepScroll!==true) window.scrollTo({top:0,behavior:'smooth'});
+}
+
+$('#spread').addEventListener('input',e=>{ $('#spreadOut').textContent=e.target.value; });
+$('#spread').addEventListener('change',()=>newTournament(true));
+
+$('#menuBtn').addEventListener('click',e=>{ e.stopPropagation(); $('#menu').classList.toggle('open'); });
+document.addEventListener('click',()=>$('#menu').classList.remove('open'));
+
+/* ============ CONFETTI ============ */
+function confetti(){
+  const cv = $('#confetti'), ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#0092bc','#5dbad4','#d31a43','#ff4a6d','#f3831c','#ffbd00','#500b75'];
+  const ps = Array.from({length:180},()=>({
+    x:Math.random()*cv.width, y:-20-Math.random()*cv.height*0.6,
+    vx:(Math.random()-.5)*3, vy:2+Math.random()*4, s:6+Math.random()*8,
+    r:Math.random()*6, vr:(Math.random()-.5)*.3, c:cols[Math.floor(Math.random()*cols.length)]
+  }));
+  let t0 = performance.now();
+  (function frame(t){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); ctx.restore(); });
+    if(t-t0<5500) requestAnimationFrame(frame); else ctx.clearRect(0,0,cv.width,cv.height);
+  })(t0);
+}
+
+newTournament(true);
+</script>
+</body>
+</html>
